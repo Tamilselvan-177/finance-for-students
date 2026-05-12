@@ -28,3 +28,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 class LoginSerializer(TokenObtainPairSerializer):
     username_field = User.EMAIL_FIELD
 
+    def validate(self, attrs):
+        # Allow login via email even if DRF default is username
+        attrs["username"] = attrs.get("email") or attrs.get("username")
+        return super().validate(attrs)

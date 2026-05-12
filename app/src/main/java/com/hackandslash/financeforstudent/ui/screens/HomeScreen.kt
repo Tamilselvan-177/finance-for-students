@@ -17,6 +17,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -47,13 +48,14 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
     val data by vm.homeData.collectAsState()
     val isLoading by vm.isLoading.collectAsState()
     val error by vm.error.collectAsState()
-    
+
     val themeVm: ThemeViewModel = viewModel()
     val darkPref by themeVm.darkTheme.collectAsState()
+    val showInitialLoading = isLoading && data == null
 
     ScreenContainer(contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 80.dp)) {
         Box(modifier = Modifier.fillMaxSize()) {
-            if (isLoading) {
+            if (showInitialLoading) {
                 Column(
                     modifier = Modifier.align(Alignment.Center),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -62,7 +64,7 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(text = "Loading data...", color = c.ink2, fontSize = 14.sp)
                 }
-            } else if (error != null) {
+            } else if (error != null && data == null) {
                 Column(
                     modifier = Modifier
                         .align(Alignment.Center)
@@ -88,7 +90,13 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
                 }
             } else {
                 data?.let { d ->
-                    HomeContent(d, themeVm, darkPref)
+                    HomeContent(
+                        d = d,
+                        themeVm = themeVm,
+                        darkPref = darkPref,
+                        isRefreshing = isLoading,
+                        onReload = { vm.loadHomeData() }
+                    )
                 }
             }
         }
@@ -99,7 +107,9 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
 private fun HomeContent(
     d: com.hackandslash.financeforstudent.model.HomeData,
     themeVm: ThemeViewModel,
-    darkPref: Boolean?
+    darkPref: Boolean?,
+    isRefreshing: Boolean,
+    onReload: () -> Unit
 ) {
     val c = MaterialTheme.financeColors
     LazyColumn(
@@ -111,11 +121,26 @@ private fun HomeContent(
         item {
             AvatarCard(
                 user = u,
-                zoneChipText = "⚔️ Zone ${u.zone} — Awareness"
+                zoneChipText = zoneChipLabel(u.zone)
             )
 
             Column {
                 Spacer(modifier = Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    TextButton(
+                        onClick = onReload,
+                        enabled = !isRefreshing
+                    ) {
+                        Text(
+                            text = if (isRefreshing) "Reloading..." else "Reload",
+                            color = c.plum,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
                 ThemeToggleRow(
                     isDark = (darkPref ?: false),
                     onLight = { themeVm.setDarkTheme(false) },
@@ -201,11 +226,17 @@ private fun HomeContent(
         item {
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Badges earned".uppercase(),
+                text = "Available badges".uppercase(),
                 color = c.ink3,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = 1.sp
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Locked badges stay dim until you earn them.",
+                color = c.ink3,
+                fontSize = 11.sp
             )
             Spacer(modifier = Modifier.height(10.dp))
             BadgeShelf(badges = d.badges)
@@ -260,4 +291,14 @@ private fun ThemeToggleRow(
             )
         }
     }
+}
+
+private fun zoneChipLabel(zone: Int): String {
+    val title = when (zone.coerceIn(1, 4)) {
+        1 -> "Money Awareness"
+        2 -> "Career Launchpad"
+        3 -> "Investing Basics"
+        else -> "Financial Freedom"
+    }
+    return "⚔️ Zone $zone — $title"
 }

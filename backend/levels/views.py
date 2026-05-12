@@ -4,9 +4,10 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from django.utils import timezone
 
+from badges.services import sync_user_badges
 from .models import Level, LevelProgress
 from .serializers import LevelSerializer, LevelDetailSerializer, LevelProgressSerializer
-from progress.services import grant_xp, apply_hp_change
+from progress.services import advance_level_from_content, apply_hp_change, grant_xp, refresh_user_progress
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
@@ -14,6 +15,7 @@ def list_levels(request):
     """
     GET /api/levels/
     """
+    refresh_user_progress(request.user)
     levels = Level.objects.all().order_by('level_number')
     serializer = LevelSerializer(levels, many=True, context={'request': request})
     return Response(serializer.data)
@@ -29,6 +31,7 @@ def level_detail(request, level_number):
     except Level.DoesNotExist:
         return Response({"error": "Level not found"}, status=status.HTTP_404_NOT_FOUND)
 
+    refresh_user_progress(request.user)
     serializer = LevelDetailSerializer(level, context={'request': request})
     return Response(serializer.data)
 
@@ -61,12 +64,17 @@ def submit_quiz(request, level_number):
 
     xp_res = None
     hp_res = None
+    content_res = None
+    promotion_res = None
 
     if passed:
         xp_res = grant_xp(request.user, 120, "quiz") # High reward for perfection
         if progress.status != LevelProgress.Status.COMPLETE:
-             progress.status = LevelProgress.Status.COMPLETE
-             progress.completed_at = timezone.now()
+            progress.status = LevelProgress.Status.COMPLETE
+            progress.completed_at = timezone.now()
+        content_res = advance_level_from_content(request.user, level.level_number)
+        promotion_res = refresh_user_progress(request.user)
+        sync_user_badges(request.user)
     else:
         # Penalize HP if they fail evaluation levels (multiples of 5)
         if level.level_number % 5 == 0 and score_pct < 70:
@@ -80,6 +88,15 @@ def submit_quiz(request, level_number):
         "passed": passed,
         "xp_earned": xp_res.xp_earned if xp_res else 0,
         "hp_changed": hp_res.hp_changed if hp_res else 0,
+        "level_up": any(
+            result.level_up for result in (xp_res, content_res, promotion_res) if result is not None
+        ),
+        "zone_unlock": any(
+            result.zone_unlock for result in (xp_res, content_res, promotion_res) if result is not None
+        ),
+        "new_level": max(
+            [request.user.level] + [result.new_level for result in (xp_res, content_res, promotion_res) if result is not None]
+        ),
         "message": "Excellent!" if passed else "Try again to get full marks!"
     })
 

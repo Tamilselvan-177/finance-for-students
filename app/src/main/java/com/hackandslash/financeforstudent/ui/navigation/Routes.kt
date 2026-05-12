@@ -6,6 +6,7 @@ object Routes {
     const val Main = "main"
     const val LevelDetail = "levelDetail"
     const val ZoneUnlock = "zoneUnlock"
+    const val TransactionHistory = "transactionHistory"
 }
 
 object MainTabs {
@@ -13,4 +14,5 @@ object MainTabs {
     const val Track = "track"
     const val Levels = "levels"
     const val Coach = "coach"
+    const val Leaderboard = "leaderboard"
 }

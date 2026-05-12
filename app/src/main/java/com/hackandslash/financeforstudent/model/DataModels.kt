@@ -1,5 +1,7 @@
 package com.hackandslash.financeforstudent.model
 
+import com.google.gson.annotations.SerializedName
+
 // User state
 data class UserState(
     val id: String,
@@ -25,7 +27,8 @@ data class HomeData(
     val stats: List<StatCard>,
     val zoneQuest: ZoneQuest,
     val missions: List<Mission>,
-    val badges: List<Badge>
+    val badges: List<Badge>,
+    val leaderboard: List<LeaderboardEntry> = emptyList()
 )
 
 data class StreakDay(
@@ -68,9 +71,17 @@ data class Badge(
     val earned: Boolean
 )
 
+data class LeaderboardEntry(
+    val rank: Int,
+    val name: String,
+    val xp: Int,
+    val isCurrentUser: Boolean = false
+)
+
 // Track screen
 data class PendingSMSTransaction(
     val id: String,
+    @SerializedName("raw_sms")
     val rawSMS: String,
     val amount: Int,
     val merchant: String,
@@ -92,6 +103,25 @@ data class ManualEntry(
     val note: String
 )
 
+data class TransactionHistoryItem(
+    val id: Int,
+    val amount: Int,
+    val category: String,
+    val type: String,
+    val source: String,
+    val merchant: String = "",
+    val note: String = "",
+    val date: String = "",
+    val confirmed: Boolean = true
+)
+
+data class TransactionHistoryPage(
+    val results: List<TransactionHistoryItem> = emptyList(),
+    val page: Int = 1,
+    val pageSize: Int = 20,
+    val hasMore: Boolean = false
+)
+
 // Levels screen
 data class LevelMap(
     val user: UserState,
@@ -107,6 +137,7 @@ data class ZoneData(
 )
 
 data class LevelNode(
+    @SerializedName("level_number")
     val levelNumber: Int,
     val status: String,       // "complete", "current", "unlocked", "locked"
     val title: String
@@ -114,45 +145,55 @@ data class LevelNode(
 
 // Level detail screen
 data class LevelDetail(
+    @SerializedName("level_number")
     val levelNumber: Int,
     val zone: Int,
     val title: String,
+    @SerializedName("lesson_text")
     val lessonText: String,
+    @SerializedName("example_template")
     val exampleText: String,
+    @SerializedName("quiz_questions")
     val quiz: List<QuizQuestion>,
-    val mission: MissionDetail,
-    val isGateLevel: Boolean,
+    val mission: MissionDetail? = null,
+    @SerializedName("is_gate_level")
+    val isGateLevel: Boolean = false,
     val practical: PracticalTask?,
+    @SerializedName("xp_reward")
     val xpReward: Int
 )
 
 data class QuizQuestion(
-    val id: String,
-    val question: String,
-    val options: List<String>,
-    val correctIndex: Int,
-    val explanation: String
+    val id: String = "",
+    val question: String = "",
+    val options: List<String> = emptyList(),
+    val correctIndex: Int = -1,
+    val explanation: String = ""
 )
 
 data class MissionDetail(
-    val title: String,
-    val description: String,
-    val xpReward: Int,
-    val completed: Boolean
+    val title: String = "",
+    val description: String = "",
+    val xpReward: Int = 0,
+    val completed: Boolean = false
 )
 
 data class PracticalTask(
-    val prompt: String,
-    val scenarioText: String,
-    val inputFields: List<InputField>,
-    val rubric: String
+    val prompt: String = "",
+    val scenarioText: String = "",
+    val inputFields: List<InputField> = emptyList(),
+    val rubric: String = ""
 )
 
 data class InputField(
-    val id: String,
-    val label: String,
-    val placeholder: String,
-    val type: String          // "number", "text", "select"
+    val id: String = "",
+    val label: String = "",
+    val placeholder: String = "",
+    val type: String = "text"          // "number", "text", "select"
+)
+
+data class QuizSubmitRequest(
+    val answers: List<Int>
 )
 
 // Coach screen
@@ -170,6 +211,10 @@ data class CoachData(
     val quickChips: List<String>
 )
 
+data class CoachChatRequest(
+    val message: String
+)
+
 // Zone unlock
 data class ZoneUnlockData(
     val unlockedZone: Int,
@@ -181,11 +226,17 @@ data class ZoneUnlockData(
 
 // XP and HP events
 data class ActionResult(
-    val xpEarned: Int,
-    val hpChange: Int,
-    val newXP: Int,
-    val newHP: Int,
-    val levelUp: Boolean,
-    val zoneUnlock: Boolean,
-    val message: String
+    @SerializedName("xp_earned")
+    val xpEarned: Int = 0,
+    @SerializedName("hp_changed")
+    val hpChange: Int = 0,
+    @SerializedName("new_xp")
+    val newXP: Int = 0,
+    @SerializedName("new_hp")
+    val newHP: Int = 0,
+    @SerializedName("level_up")
+    val levelUp: Boolean = false,
+    @SerializedName("zone_unlock")
+    val zoneUnlock: Boolean = false,
+    val message: String = ""
 )

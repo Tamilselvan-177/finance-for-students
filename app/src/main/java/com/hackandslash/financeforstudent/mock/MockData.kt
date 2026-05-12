@@ -9,6 +9,7 @@ import com.hackandslash.financeforstudent.model.InputField
 import com.hackandslash.financeforstudent.model.LevelDetail
 import com.hackandslash.financeforstudent.model.LevelMap
 import com.hackandslash.financeforstudent.model.LevelNode
+import com.hackandslash.financeforstudent.model.LeaderboardEntry
 import com.hackandslash.financeforstudent.model.Mission
 import com.hackandslash.financeforstudent.model.MissionDetail
 import com.hackandslash.financeforstudent.model.PendingSMSTransaction
@@ -75,6 +76,13 @@ object MockData {
             Badge("b3", "Budget boss", "🎯", "7d under", true),
             Badge("b4", "Zone 2 hero", "⚔️", "Locked", false),
             Badge("b5", "Investor", "📈", "Locked", false)
+        ),
+        leaderboard = listOf(
+            LeaderboardEntry(rank = 1, name = "Nisha", xp = 1820),
+            LeaderboardEntry(rank = 2, name = "Rahul", xp = 1490),
+            LeaderboardEntry(rank = 3, name = "Arun", xp = 620, isCurrentUser = true),
+            LeaderboardEntry(rank = 4, name = "Meena", xp = 540),
+            LeaderboardEntry(rank = 5, name = "Kiran", xp = 410)
         )
     )
 
@@ -102,28 +110,28 @@ object MockData {
         zones = listOf(
             ZoneData(
                 zoneNumber = 1,
-                title = "Awareness",
+                title = "Money Awareness",
                 theme = "rose",
                 status = "active",
                 levels = buildZoneLevels(start = 1, end = 25, current = 12, locked = false)
             ),
             ZoneData(
                 zoneNumber = 2,
-                title = "Skill income",
+                title = "Career Launchpad",
                 theme = "gold",
                 status = "locked",
                 levels = buildZoneLevels(start = 26, end = 50, current = 0, locked = true)
             ),
             ZoneData(
                 zoneNumber = 3,
-                title = "Invest",
+                title = "Investing Basics",
                 theme = "teal",
                 status = "locked",
                 levels = buildZoneLevels(start = 51, end = 75, current = 0, locked = true)
             ),
             ZoneData(
                 zoneNumber = 4,
-                title = "Freedom",
+                title = "Financial Freedom",
                 theme = "plum",
                 status = "locked",
                 levels = buildZoneLevels(start = 76, end = 100, current = 0, locked = true)
@@ -146,7 +154,7 @@ object MockData {
             CoachMessage(
                 id = "c1",
                 role = "ai",
-                text = "Hey Arun! 🔥 7-day streak is incredible. You've saved ₹3,190 — just ₹1,010 more to unlock Zone 2: Skill Income!",
+                text = "Hey Arun! 🔥 7-day streak is incredible. You've saved ₹3,190 — just ₹1,010 more to unlock Zone 2: Career Launchpad!",
                 xpEarned = 0
             ),
             CoachMessage(
@@ -169,7 +177,7 @@ object MockData {
         title = "Zone 2 unlocked!",
         subtitle = "Skill income · 15-day streak · saved ₹4,200",
         xpEarned = 280,
-        nextZonePreview = "Next: Zone 2 lessons — skills quiz, resume builder, internships nearby"
+        nextZonePreview = "Next: Career Launchpad — skills, resume builder, internships"
     )
 
     fun actionResult(

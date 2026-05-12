@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hackandslash.financeforstudent.model.Badge
@@ -70,7 +71,7 @@ private fun BadgeCard(
 
     Column(
         modifier = modifier
-            .size(width = 84.dp, height = 96.dp)
+            .size(width = 96.dp, height = 108.dp)
             .alpha(alpha)
             .shadow(elevation = elev, shape = RoundedCornerShape(14.dp), ambientColor = c.gold, spotColor = c.gold)
             .clip(RoundedCornerShape(14.dp))
@@ -86,13 +87,15 @@ private fun BadgeCard(
             color = c.ink,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
-            maxLines = 1
+            maxLines = 2,
+            textAlign = TextAlign.Center
         )
         Text(
             text = badge.subtitle,
             color = c.ink3,
             fontSize = 9.sp,
-            maxLines = 1
+            maxLines = 2,
+            textAlign = TextAlign.Center
         )
     }
 }

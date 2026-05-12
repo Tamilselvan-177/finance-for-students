@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hackandslash.financeforstudent.model.LevelNode
@@ -44,52 +45,66 @@ fun LevelNode(
         label = "pulse_alpha"
     )
 
-    val isCurrent = node.status == "current" && !locked
+    val isCurrent =
+        (node.status == "current" || node.status == "active") && !locked
     val isComplete = node.status == "complete" && !locked
     val isLocked = locked || node.status == "locked"
 
     val bg = when {
-        isLocked -> c.bg3
+        isLocked  -> c.bg3
         isCurrent -> c.plum
         isComplete -> c.plum.copy(alpha = 0.18f)
-        else -> c.bg3
+        else      -> c.bg3
     }
-    val border = when {
-        isLocked -> c.border
+    val borderColor = when {
+        isLocked  -> c.border
         isCurrent -> c.plum2
         isComplete -> c.plum
-        else -> c.border2
+        else      -> c.border2
     }
     val fg = when {
         isCurrent -> MaterialTheme.colorScheme.onPrimary
-        isLocked -> c.ink3
-        else -> c.plum2
+        isLocked  -> c.ink3
+        else      -> c.plum2
     }
+
+    // Use emoji icons that render reliably on all Android versions
     val icon = when {
-        isLocked -> "🔒"
-        isCurrent -> "★"
-        isComplete -> "✓"
-        else -> "·"
+        isLocked   -> "🔒"
+        isCurrent  -> "⭐"   // filled star emoji — always visible
+        isComplete -> "✅"   // check-mark emoji — always visible
+        else       -> "○"    // open circle for unlocked-but-not-started
+    }
+
+    val nodeAlpha = when {
+        isCurrent -> pulseAlpha
+        isLocked  -> 0.45f
+        else      -> 1f
     }
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .aspectRatio(1f)
+            .alpha(nodeAlpha)                                          // alpha before clip so it doesn't affect ripple
             .clip(RoundedCornerShape(10.dp))
             .background(bg)
-            .border(1.dp, border, RoundedCornerShape(10.dp))
-            .alpha(if (isCurrent) pulseAlpha else if (isLocked) 0.4f else 1f)
+            .border(1.dp, borderColor, RoundedCornerShape(10.dp))
             .clickable(enabled = !isLocked) { onClick(node.levelNumber) },
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(text = icon, color = fg, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(
+            text = icon,
+            fontSize = 13.sp,
+            textAlign = TextAlign.Center
+        )
         Text(
             text = node.levelNumber.toString(),
-            color = fg.copy(alpha = 0.8f),
+            color = fg.copy(alpha = 0.85f),
             fontSize = 8.sp,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center
         )
     }
 }

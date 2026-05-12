@@ -2,6 +2,7 @@ package com.hackandslash.financeforstudent.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hackandslash.financeforstudent.mock.MockData
 import com.hackandslash.financeforstudent.model.LevelNode
 import com.hackandslash.financeforstudent.model.UserState
 import com.hackandslash.financeforstudent.network.RetrofitClient
@@ -36,20 +37,36 @@ class LevelsViewModel : ViewModel() {
                 val userResponse = RetrofitClient.instance.getHomeData()
                 if (userResponse.isSuccessful) {
                     _user.value = userResponse.body()?.user
+                } else {
+                    _user.value = MockData.homeData.user
                 }
 
                 // Fetch levels
                 val response = RetrofitClient.instance.getLevels()
                 if (response.isSuccessful) {
-                    _levels.value = response.body() ?: emptyList()
+                    val body = response.body()
+                    if (!body.isNullOrEmpty()) {
+                        _levels.value = body
+                    } else {
+                        // Empty response — fall back to mock
+                        useMockData()
+                    }
                 } else {
-                    _error.value = "Error: ${response.code()}"
+                    useMockData()
                 }
             } catch (e: Exception) {
-                _error.value = "Connection failed: ${e.message}"
+                // Network unavailable — show mock data instead of an error screen
+                useMockData()
             } finally {
                 _isLoading.value = false
             }
         }
+    }
+
+    private fun useMockData() {
+        _user.value = MockData.homeData.user
+        // Flatten all levels from all mock zones into a single list
+        _levels.value = MockData.levelMap.zones.flatMap { it.levels }
+        _error.value = null
     }
 }

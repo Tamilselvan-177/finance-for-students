@@ -3,15 +3,14 @@ package com.hackandslash.financeforstudent.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -77,17 +76,32 @@ fun ZoneBlock(
             )
         }
         Spacer(modifier = Modifier.height(10.dp))
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(5),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(260.dp),
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp),
-            userScrollEnabled = false
-        ) {
-            items(zone.levels, key = { it.levelNumber }) { node ->
-                LevelNode(node = node, locked = locked, onClick = onLevelClick)
+
+        val columns = 5
+        val cellGap = 5.dp
+        Column(verticalArrangement = Arrangement.spacedBy(cellGap)) {
+            zone.levels.chunked(columns).forEach { rowLevels ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(cellGap)
+                ) {
+                    rowLevels.forEach { node ->
+                        LevelNode(
+                            node = node,
+                            locked = locked,
+                            onClick = onLevelClick,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    repeat(columns - rowLevels.size) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .aspectRatio(1f)
+                        )
+                    }
+                }
             }
         }
     }

@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.navigationBarsPadding
 import com.hackandslash.financeforstudent.ui.navigation.MainTabs
 import com.hackandslash.financeforstudent.ui.theme.financeColors
 
@@ -33,8 +34,9 @@ fun BottomNavBar(
         modifier = modifier
             .fillMaxWidth()
             .background(c.bg2)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+            .navigationBarsPadding()
+            .padding(horizontal = 6.dp, vertical = 7.dp),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         BottomNavItem(
@@ -61,6 +63,12 @@ fun BottomNavBar(
             selected = selected == MainTabs.Coach,
             onClick = { onSelect(MainTabs.Coach) }
         )
+        BottomNavItem(
+            label = "Rank",
+            icon = "🏆",
+            selected = selected == MainTabs.Leaderboard,
+            onClick = { onSelect(MainTabs.Leaderboard) }
+        )
     }
 }
 
@@ -82,13 +90,13 @@ private fun RowScope.BottomNavItem(
             .weight(1f)
             .clip(RoundedCornerShape(12.dp))
             .background(bg),
-        contentPadding = PaddingValues(vertical = 8.dp)
+        contentPadding = PaddingValues(horizontal = 1.dp, vertical = 6.dp)
     ) {
         Text(
-            text = "$icon\n${label.uppercase()}",
+            text = "$icon\n$label",
             color = fg,
-            fontSize = 9.sp,
-            lineHeight = 12.sp,
+            fontSize = 8.sp,
+            lineHeight = 10.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
         )
